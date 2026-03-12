@@ -1,0 +1,325 @@
+// Initialize data
+let habits = [];
+let history = {};
+
+// Load data from localStorage on page load
+function loadFromStorage() {
+    const storedHabits = localStorage.getItem("habits");
+    const storedHistory = localStorage.getItem("history");
+    
+    // Only parse if data exists and is valid
+    try {
+        habits = storedHabits ? JSON.parse(storedHabits) : [];
+        history = storedHistory ? JSON.parse(storedHistory) : {};
+    } catch (e) {
+        console.error("Error loading from storage:", e);
+        habits = [];
+        history = {};
+    }
+    
+    // Ensure habits is always an array
+    if (!Array.isArray(habits)) {
+        habits = [];
+    }
+    
+    // Filter out any non-string habits (fixes [object Object] issue)
+    habits = habits.filter(habit => typeof habit === 'string');
+}
+
+// Save data to localStorage
+function saveData() {
+    try {
+        localStorage.setItem("habits", JSON.stringify(habits));
+        localStorage.setItem("history", JSON.stringify(history));
+    } catch (e) {
+        console.error("Error saving to storage:", e);
+        alert("Error saving data. Local storage might be full.");
+    }
+}
+
+// LOGIN FUNCTION
+function login() {
+    let username = document.getElementById("username").value.trim();
+    let password = document.getElementById("password").value.trim();
+    let errorElement = document.getElementById("loginError");
+
+    if (username !== "" && password !== "") {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        
+        // Load data from storage
+        loadFromStorage();
+        
+        // Load habits and update chart
+        loadHabits();
+        updateChart();
+        
+        errorElement.style.display = "none";
+    } else {
+        errorElement.style.display = "block";
+    }
+}
+
+// LOGOUT FUNCTION
+function logout() {
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("loginPage").style.display = "block";
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+}
+
+// ADD HABIT
+function addHabit() {
+    let input = document.getElementById("habitInput");
+    let habitText = input.value.trim();
+
+    if (habitText === "") {
+        alert("Please enter a habit!");
+        return;
+    }
+
+    // Add the habit as a string, not an object
+    habits.push(habitText);
+    input.value = "";
+    saveData();
+    loadHabits();
+    updateChart();
+}
+
+// DELETE HABIT
+function deleteHabit(index) {
+    if (confirm("Are you sure you want to delete this habit?")) {
+        // Remove the habit from the habits array
+        habits.splice(index, 1);
+        
+        // Clean up history - remove this habit from all dates and reindex
+        let dates = Object.keys(history);
+        dates.forEach(date => {
+            // Create a new object without the deleted habit index
+            let updatedHistory = {};
+            let habitKeys = Object.keys(history[date]).sort((a, b) => parseInt(a) - parseInt(b));
+            
+            // Reindex all habits after the deleted one
+            habitKeys.forEach(key => {
+                let keyNum = parseInt(key);
+                if (keyNum < index) {
+                    // Habits before the deleted one keep same index
+                    updatedHistory[keyNum] = history[date][keyNum];
+                } else if (keyNum > index) {
+                    // Habits after the deleted one shift down by 1
+                    updatedHistory[keyNum - 1] = history[date][keyNum];
+                }
+                // The deleted index (keyNum === index) is skipped
+            });
+            
+            history[date] = updatedHistory;
+        });
+        
+        saveData();
+        loadHabits();
+        updateChart();
+    }
+}
+
+// DISPLAY HABITS
+function loadHabits() {
+    let list = document.getElementById("habitList");
+    list.innerHTML = "";
+
+    // Check if habits array is empty or invalid
+    if (!habits || !Array.isArray(habits) || habits.length === 0) {
+        // Show empty state message
+        let emptyMessage = document.createElement("li");
+        emptyMessage.className = "empty-state";
+        emptyMessage.innerText = "✨ No habits added yet. Add your first habit above! ✨";
+        list.appendChild(emptyMessage);
+        return;
+    }
+
+    let today = new Date().toISOString().split("T")[0];
+
+    // Initialize today's history if it doesn't exist
+    if (!history[today]) {
+        history[today] = {};
+    }
+
+    habits.forEach((habit, index) => {
+        // Skip if habit is not a string (prevents [object Object] issue)
+        if (typeof habit !== 'string') {
+            return; // Skip this item
+        }
+        
+        let li = document.createElement("li");
+        
+        // Ensure the property exists for this habit
+        if (history[today][index] === undefined) {
+            history[today][index] = false;
+        }
+        
+        let checked = history[today][index] ? "checked" : "";
+        let completedClass = history[today][index] ? "completed" : "";
+
+        li.innerHTML = `
+            <span class="${completedClass}">${habit}</span>
+            <div class="habit-actions">
+                <input type="checkbox" ${checked} onclick="toggleHabit(${index})">
+                <button class="delete-btn" onclick="deleteHabit(${index})">Delete</button>
+            </div>
+        `;
+
+        list.appendChild(li);
+    });
+    
+    saveData();
+}
+
+// TOGGLE HABIT
+function toggleHabit(index) {
+    let today = new Date().toISOString().split("T")[0];
+
+    if (!history[today]) {
+        history[today] = {};
+    }
+
+    // Toggle the habit
+    history[today][index] = !history[today][index];
+    
+    saveData();
+    loadHabits();
+    updateChart();
+}
+
+// LINE GRAPH
+let chart;
+
+function updateChart() {
+    let labels = [];
+    let data = [];
+
+    // Get all dates and sort them
+    let dates = Object.keys(history).sort();
+
+    dates.forEach(date => {
+        let completedCount = 0;
+        
+        // Count completed habits for this date
+        if (history[date] && typeof history[date] === 'object') {
+            Object.values(history[date]).forEach(value => {
+                if (value) completedCount++;
+            });
+        }
+
+        // Format date for display (MM/DD)
+        try {
+            let formattedDate = new Date(date).toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+            });
+            labels.push(formattedDate);
+        } catch (e) {
+            labels.push(date); // Fallback to original date string
+        }
+        
+        data.push(completedCount);
+    });
+
+    // Get the chart context
+    let ctx = document.getElementById("progressChart").getContext("2d");
+
+    // Destroy existing chart if it exists
+    if (chart) {
+        chart.destroy();
+    }
+
+    // If no data, show empty chart with message
+    if (labels.length === 0) {
+        labels = ['No Data'];
+        data = [0];
+    }
+
+    // Create new chart
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Completed Habits",
+                data: data,
+                borderColor: "#4facfe",
+                backgroundColor: "rgba(79, 172, 254, 0.2)",
+                borderWidth: 2,
+                pointBackgroundColor: "#4facfe",
+                pointBorderColor: "#fff",
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: habits.length > 0 ? Math.max(habits.length, ...data) : 5,
+                    stepSize: 1,
+                    title: {
+                        display: true,
+                        text: 'Number of Habits Completed'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Date'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                },
+                tooltip: {
+                    enabled: true,
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.raw} habit${context.raw !== 1 ? 's' : ''} completed`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Clear all data function (optional - can be used for testing)
+function clearAllData() {
+    if (confirm("Are you sure you want to delete ALL habits and history?")) {
+        habits = [];
+        history = {};
+        saveData();
+        loadHabits();
+        updateChart();
+    }
+}
+
+// Load data when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadFromStorage();
+    
+    // Clear any invalid data that might have been stored
+    if (habits.some(habit => typeof habit !== 'string')) {
+        habits = habits.filter(habit => typeof habit === 'string');
+        saveData();
+    }
+    
+    // Add keyboard support for adding habits (press Enter)
+    document.getElementById("habitInput").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            addHabit();
+        }
+    });
+});

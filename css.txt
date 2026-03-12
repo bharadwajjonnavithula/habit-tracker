@@ -1,0 +1,273 @@
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(120deg, #4facfe, #00f2fe);
+    margin: 0;
+    min-height: 100vh;
+}
+
+/* LOGIN PAGE STYLES */
+.center-card {
+    width: 300px;
+    background: white;
+    padding: 30px;
+    margin: 120px auto;
+    text-align: center;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.center-card input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.center-card input:focus {
+    outline: none;
+    border-color: #4facfe;
+}
+
+.center-card button {
+    width: 100%;
+    padding: 12px;
+    background: #4facfe;
+    border: none;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.center-card button:hover {
+    background: #3a8fd9;
+}
+
+/* HEADER STYLES */
+header {
+    text-align: center;
+    color: white;
+    padding: 30px;
+    position: relative;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.logout-btn {
+    background: #ff4757;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    transition: background 0.3s;
+}
+
+.logout-btn:hover {
+    background: #ff2e3f;
+}
+
+/* HABIT SECTION STYLES */
+.habit-section {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.habit-card {
+    background: white;
+    padding: 25px;
+    width: 600px;
+    max-width: 90%;
+    border-radius: 10px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.habit-card h2 {
+    margin-top: 0;
+    color: #333;
+    font-size: 1.8em;
+}
+
+.add-habit-container {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+.habit-card input {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 5px 0 0 5px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.habit-card input:focus {
+    outline: none;
+    border-color: #4facfe;
+}
+
+.habit-card button {
+    padding: 12px 20px;
+    background: #4facfe;
+    border: none;
+    color: white;
+    cursor: pointer;
+    border-radius: 0 5px 5px 0;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.habit-card button:hover {
+    background: #3a8fd9;
+}
+
+/* HABIT LIST STYLES */
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.3s;
+}
+
+li:hover {
+    background-color: #f8f9fa;
+}
+
+li span {
+    font-size: 16px;
+    color: #333;
+    word-break: break-word;
+    flex: 1;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.habit-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+li input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #4facfe;
+}
+
+.delete-btn {
+    background: #ff4757;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.delete-btn:hover {
+    background: #ff2e3f;
+}
+
+/* EMPTY STATE STYLES */
+.empty-state {
+    text-align: center;
+    color: #888;
+    padding: 30px !important;
+    font-style: italic;
+    justify-content: center !important;
+    background: #f8f9fa;
+    border-radius: 5px;
+}
+
+/* RESULT SECTION STYLES */
+.result-section {
+    width: 700px;
+    max-width: 90%;
+    background: white;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    text-align: center;
+}
+
+.result-section h2 {
+    margin-top: 0;
+    color: #333;
+    font-size: 1.8em;
+}
+
+#progressChart {
+    max-height: 300px;
+    margin-top: 20px;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 1.8em;
+    }
+    
+    .logout-btn {
+        position: static;
+        margin-top: 15px;
+        display: inline-block;
+    }
+    
+    .habit-card {
+        padding: 20px;
+    }
+    
+    .add-habit-container {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .habit-card input,
+    .habit-card button {
+        width: 100%;
+        border-radius: 5px;
+    }
+    
+    li {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    
+    .habit-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}

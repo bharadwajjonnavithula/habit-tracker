@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Habit Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="center-card">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p id="loginError" style="color: red; display: none; margin-top: 10px;">Please enter username and password</p>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" style="display:none">
+        <header>
+            <h1>Daily Habit Tracker</h1>
+            <button onclick="logout()" class="logout-btn">Logout</button>
+        </header>
+
+        <section class="habit-section">
+            <div class="habit-card">
+                <h2>Add Habit</h2>
+                <div class="add-habit-container">
+                    <input type="text" id="habitInput" placeholder="Enter your habit">
+                    <button onclick="addHabit()">Add Habit</button>
+                </div>
+                <ul id="habitList"></ul>
+            </div>
+        </section>
+
+        <section class="result-section">
+            <h2>Progress</h2>
+            <canvas id="progressChart"></canvas>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
